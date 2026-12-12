@@ -48,7 +48,7 @@ jobs:
     needs: [version, build]
     runs-on: ubuntu-latest
     # Fork pull requests cannot reach the nuget.org environment's credentials, and should not.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository && !contains(github.event.pull_request.title, '[skip beta]')
     environment: nuget.org
     permissions:
       contents: read
