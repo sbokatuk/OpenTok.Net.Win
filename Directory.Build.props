@@ -18,8 +18,8 @@
       immediately confusing to anyone reading a dependency list to work out which pieces were cut
       together. Nothing enforces the number: the only rule is that the first three components match.
     -->
-    <OpenTokVersion>2.34.1</OpenTokVersion>
-    <OpenTokBindingRevision>4</OpenTokBindingRevision>
+    <OpenTokVersion>2.36.0</OpenTokVersion>
+    <OpenTokBindingRevision>1</OpenTokBindingRevision>
     <VersionPrefix>$(OpenTokVersion).$(OpenTokBindingRevision)</VersionPrefix>
   </PropertyGroup>
 
@@ -35,7 +35,7 @@
       would let a consumer resolve a version of the SDK this package's renderer was never written
       against, and the renderer reads VideoFrame planes directly.
     -->
-    <OpenTokClientPackageVersion>2.34.1</OpenTokClientPackageVersion>
+    <OpenTokClientPackageVersion>2.36.0</OpenTokClientPackageVersion>
   </PropertyGroup>
 
   <PropertyGroup>

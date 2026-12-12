@@ -12,16 +12,15 @@ namespace OpenTok.Sample.WinUI;
 /// the renderer actually rendering.
 /// </summary>
 /// <remarks>
-/// The part worth copying is the <see cref="OpenTokDispatcher"/> handed to <c>Context</c>. Without
-/// it the SDK raises its events on its own threads, and every handler below — all of which touch
-/// XAML — would throw <c>RPC_E_WRONG_THREAD</c>.
+/// Each builder uses the window's <see cref="OpenTokDispatcher"/> so its event handlers can
+/// update the WinUI controls on the owning thread.
 /// </remarks>
 public sealed partial class MainWindow : Window
 {
     private readonly OpenTokVideoView _publisherView;
     private readonly OpenTokVideoView _subscriberView;
 
-    private Context? _context;
+    private readonly OpenTokDispatcher _dispatcher;
     private Session? _session;
     private Publisher? _publisher;
     private Subscriber? _subscriber;
@@ -29,6 +28,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _dispatcher = new OpenTokDispatcher(DispatcherQueue.GetForCurrentThread());
 
         _publisherView = new OpenTokVideoView { Stretch = Microsoft.UI.Xaml.Media.Stretch.UniformToFill };
         _subscriberView = new OpenTokVideoView();
@@ -61,10 +61,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        // Every OpenTok event below arrives on this thread because of this one argument.
-        _context = new Context(new OpenTokDispatcher(DispatcherQueue.GetForCurrentThread()));
-
-        _session = new Session.Builder(_context, apiKey, sessionId).Build();
+        _session = new Session.Builder(apiKey, sessionId) { Dispatcher = _dispatcher }.Build();
         _session.Connected += OnConnected;
         _session.Disconnected += (_, _) => StatusText.Text = "Disconnected";
         _session.Error += (_, args) => StatusText.Text = $"Session error: {args.ErrorCode} {args.ErrorDescription}";
@@ -80,8 +77,9 @@ public sealed partial class MainWindow : Window
     {
         StatusText.Text = "Connected — publishing";
 
-        _publisher = new Publisher.Builder(_context!)
+        _publisher = new Publisher.Builder
         {
+            Dispatcher = _dispatcher,
             Renderer = _publisherView.Renderer,
             Name = "WinUI sample",
         }.Build();
@@ -97,8 +95,9 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        _subscriber = new Subscriber.Builder(_context!, e.Stream)
+        _subscriber = new Subscriber.Builder(e.Stream)
         {
+            Dispatcher = _dispatcher,
             Renderer = _subscriberView.Renderer,
         }.Build();
 
@@ -121,8 +120,7 @@ public sealed partial class MainWindow : Window
 
     private void Teardown()
     {
-        // Order matters: unsubscribe and unpublish before disconnecting, and dispose the Context
-        // last — it owns the resources the other three are built on.
+        // Unsubscribe and unpublish before disconnecting the session.
         if (_session is not null)
         {
             if (_subscriber is not null)
@@ -143,8 +141,5 @@ public sealed partial class MainWindow : Window
             _session.Dispose();
             _session = null;
         }
-
-        _context?.Dispose();
-        _context = null;
     }
 }
