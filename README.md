@@ -34,18 +34,18 @@ nowhere to put the picture.
 | `I420Converter` | The I420 → BGRA8 conversion, public because a custom renderer needs it too. |
 
 ```csharp
-// Every OpenTok event arrives on the UI thread because of this one argument.
-var context = new Context(new OpenTokDispatcher(DispatcherQueue.GetForCurrentThread()));
+// Route session and publisher callbacks to the WinUI thread.
+var dispatcher = new OpenTokDispatcher(DispatcherQueue.GetForCurrentThread());
 
 var view = new OpenTokVideoView();
-var publisher = new Publisher.Builder(context) { Renderer = view.Renderer }.Build();
+var publisher = new Publisher.Builder { Dispatcher = dispatcher, Renderer = view.Renderer }.Build();
 
-var session = new Session.Builder(context, apiKey, sessionId).Build();
+var session = new Session.Builder(apiKey, sessionId) { Dispatcher = dispatcher }.Build();
 session.Connected += (_, _) => session.Publish(publisher);
 session.Connect(token);
 ```
 
-`OpenTokDispatcher` is the part most easily missed. The default `Context` raises events on the SDK's
+`OpenTokDispatcher` is the part most easily missed. The default dispatcher can raise events on the SDK's
 own threads, and touching any XAML object from there throws `RPC_E_WRONG_THREAD` — in exactly the
 handlers that need to change the UI. It is preferred over the SDK's own `ThreadPoolDispatcher`
 because `DispatcherQueue` is FIFO: a `StreamDropped` cannot overtake its `StreamReceived` and leave

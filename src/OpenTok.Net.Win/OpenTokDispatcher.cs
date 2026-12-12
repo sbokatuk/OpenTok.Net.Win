@@ -8,12 +8,11 @@ namespace OpenTok.Net.Win;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Pass one to <c>Context</c> and the whole SDK becomes safe to use directly from XAML code-behind
-/// or a view model:
+/// Set this dispatcher on each SDK builder whose event handlers update WinUI controls.
 /// </para>
 /// <code>
-/// var context = new Context(new OpenTokDispatcher(DispatcherQueue.GetForCurrentThread()));
-/// var session = new Session.Builder(context, apiKey, sessionId).Build();
+/// var dispatcher = new OpenTokDispatcher(DispatcherQueue.GetForCurrentThread());
+/// var session = new Session.Builder(apiKey, sessionId) { Dispatcher = dispatcher }.Build();
 /// session.StreamReceived += (s, e) => Subscribers.Add(new SubscriberTile(e.Stream));
 /// </code>
 /// <para>
