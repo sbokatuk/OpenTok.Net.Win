@@ -95,7 +95,7 @@ jobs:
 
   publish:
     name: publish to nuget.org and create release
-    timeout-minutes: 20
+    timeout-minutes: 60
     needs: [version, build]
     runs-on: ubuntu-latest
     environment: nuget.org
@@ -135,6 +135,7 @@ jobs:
           dotnet nuget push "artifacts/*.nupkg" \
             --source https://api.nuget.org/v3/index.json \
             --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
+            --timeout 2700 \
             --skip-duplicate
 
       - name: Compose release notes
