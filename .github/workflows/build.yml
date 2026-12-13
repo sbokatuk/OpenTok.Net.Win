@@ -182,12 +182,16 @@ jobs:
 
       # The renderer is useless if the SDK's native payload does not travel with it — that is the
       # failure this package exists downstream of, and it is invisible until the first frame.
-      - name: Check the native payload reached the output
-        shell: bash
+      - name: Load the native SDK from the WinUI sample output
+        shell: pwsh
         run: |
-          out="$(find samples/OpenTok.Sample.WinUI/bin/Release -name 'opentok.dll' | head -1)"
-          if [ -z "${out}" ]; then
-            echo "::error::opentok.dll is missing from the sample's build output"
-            exit 1
-          fi
-          echo "ok  ${out}"
+          $dll = Get-ChildItem samples/OpenTok.Sample.WinUI/bin/Release -Recurse -File -Filter opentok.dll |
+            Select-Object -First 1
+          if (!$dll) { throw "opentok.dll is missing from the sample output" }
+          $library = [System.Runtime.InteropServices.NativeLibrary]::Load($dll.FullName)
+          try {
+            $null = [System.Runtime.InteropServices.NativeLibrary]::GetExport($library, 'otc_session_new')
+            Write-Host "Loaded the native session API from $($dll.FullName)"
+          } finally {
+            [System.Runtime.InteropServices.NativeLibrary]::Free($library)
+          }
