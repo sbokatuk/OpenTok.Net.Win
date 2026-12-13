@@ -13,6 +13,8 @@
   <PropertyGroup>
     <TargetFrameworks>$(OpenTokTargetFrameworks)</TargetFrameworks>
     <UseWinUI>true</UseWinUI>
+    <!-- Keep the WinRT.Runtime reference compatible with the stock .NET 8–10 Windows SDKs. -->
+    <WindowsSdkPackageVersion>10.0.19041.57</WindowsSdkPackageVersion>
 
     <!--
       For the frame conversion only. VideoFrame hands out raw plane pointers that are valid just for

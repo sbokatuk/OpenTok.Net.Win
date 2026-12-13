@@ -19,7 +19,7 @@
       together. Nothing enforces the number: the only rule is that the first three components match.
     -->
     <OpenTokVersion>2.36.0</OpenTokVersion>
-    <OpenTokBindingRevision>1</OpenTokBindingRevision>
+    <OpenTokBindingRevision>2</OpenTokBindingRevision>
     <VersionPrefix>$(OpenTokVersion).$(OpenTokBindingRevision)</VersionPrefix>
   </PropertyGroup>
 

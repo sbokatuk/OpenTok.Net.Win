@@ -1,4 +1,6 @@
 using System.IO.Compression;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Text.RegularExpressions;
 using Xunit;
@@ -42,6 +44,23 @@ public class PackageTests
 
         var expected = $"lib/{tfm}/{PackageId}.dll";
         Assert.True(package.GetEntry(expected) is not null, $"missing '{expected}'.");
+    }
+
+    [Theory]
+    [MemberData(nameof(Frameworks))]
+    public void Supports_the_WinRT_runtime_in_the_stock_Windows_reference_pack(string tfm)
+    {
+        using var package = OpenPackage();
+        using var stream = package.GetEntry($"lib/{tfm}/{PackageId}.dll")!.Open();
+        using var assembly = new MemoryStream();
+        stream.CopyTo(assembly);
+        assembly.Position = 0;
+        using var pe = new PEReader(assembly);
+        var metadata = pe.GetMetadataReader();
+        var reference = metadata.AssemblyReferences.Select(metadata.GetAssemblyReference)
+            .Single(assembly => metadata.GetString(assembly.Name) == "WinRT.Runtime");
+        Assert.True(reference.Version <= new Version(2, 2, 0, 0),
+            $"{tfm} requires WinRT.Runtime {reference.Version}. The stock reference pack provides 2.2.0.0.");
     }
 
     [Fact]
